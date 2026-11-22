@@ -1,0 +1,20 @@
+[
+ {
+  "file": "billboard-ettor.txt",
+  "title": "Billboard-ettor",
+  "desc": "Låtar som legat etta på amerikanska Billboard Hot 100, 60-tal till i dag",
+  "count": 49
+ },
+ {
+  "file": "djur-i-titeln.txt",
+  "title": "Djur i titeln",
+  "desc": "Kända låtar där ett djur smugit sig in i titeln",
+  "count": 37
+ },
+ {
+  "file": "sverige-90-tal.txt",
+  "title": "Sverige 90-tal",
+  "desc": "Svenska hits från 1990–1999",
+  "count": 42
+ }
+]
