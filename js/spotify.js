@@ -14,7 +14,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export function redirectUri() {
   return location.origin + location.pathname.replace(/index\.html$/, '');
 }
-export const getClientId = () => localStorage.getItem(LS.cid) || '';
+// Inbyggt Client ID (ingen hemlighet – PKCE-inloggning har ingen nyckel). Kan bytas i appen.
+export const BUILTIN_CLIENT_ID = '0750bf36a65d417ea8bde26a6fb9b75d';
+export const getClientId = () => localStorage.getItem(LS.cid) || BUILTIN_CLIENT_ID;
 export const setClientId = (v) => localStorage.setItem(LS.cid, v.trim());
 export const isLoggedIn = () => !!readTok();
 export function logout() { localStorage.removeItem(LS.tok); }

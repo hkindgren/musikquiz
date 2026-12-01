@@ -14,7 +14,8 @@ export const DEFAULT_CFG = {
   staleMs: 25000,        // spelare utan livstecken så här länge räknas som frånkopplad
   midStartMs: 45000,
   point: 100,
-  bonus: 50,
+  bonus: 50,              // maxbonus vid flerval (snabbhet)
+  orderBonus: [50, 25, 10], // extra till 1:a, 2:a och 3:e som buzzar/svarar rätt
 };
 
 export class Engine {
@@ -215,7 +216,8 @@ export class Engine {
     this._clear();
     const res = {};
     if (s.settings.mode === 'buzzer') {
-      for (const [id, a] of Object.entries(s.r.attempts)) res[id] = { artist: a.artist, title: a.title, okA: a.okA, okT: a.okT, bonus: 0 };
+      // Buzzordning: den som buzzade först får störst bonus om svaret ger poäng
+      Object.entries(s.r.attempts).forEach(([id, a], i) => { res[id] = { artist: a.artist, title: a.title, okA: a.okA, okT: a.okT, bonus: c.orderBonus[i] || 0, order: i + 1 }; });
     } else if (s.settings.answer === 'choice') {
       for (const [id, a] of Object.entries(s.r.answers)) {
         const ok = a.choice === s.r.correct;
@@ -223,13 +225,12 @@ export class Engine {
         res[id] = { choice: a.choice, title: s.r.options[a.choice] || '', okA: false, okT: ok, bonus: ok ? Math.round((c.bonus * speed) / 5) * 5 : 0 };
       }
     } else {
-      let fastest = null;
-      for (const [id, a] of Object.entries(s.r.answers)) {
-        const j = judge(a, this.track);
-        res[id] = { artist: a.artist, title: a.title, ...j, bonus: 0, ms: a.ms };
-        if (j.okA && j.okT && (!fastest || a.ms < res[fastest].ms)) fastest = id;
+      for (const [id, a] of Object.entries(s.r.answers)) res[id] = { artist: a.artist, title: a.title, ...judge(a, this.track), bonus: 0, ms: a.ms };
+      // Snabbast helt rätt får störst bonus, sedan 2:a och 3:e
+      if (Object.keys(s.players).length > 1) {
+        Object.values(res).filter((r) => r.okA && r.okT).sort((x, y) => x.ms - y.ms)
+          .forEach((r, i) => { r.bonus = c.orderBonus[i] || 0; r.order = i + 1; });
       }
-      if (fastest && Object.keys(s.players).length > 1) res[fastest].bonus = c.bonus;
     }
     for (const [id, r] of Object.entries(res)) {
       r.points = this._points(r);
@@ -247,6 +248,7 @@ export class Engine {
     const c = this.cfg;
     if (this.s.settings.mode === 'all' && this.s.settings.answer === 'choice') return r.okT ? c.point + (r.bonus || 0) : 0;
     const base = (r.okA ? c.point : 0) + (r.okT ? c.point : 0);
+    if (this.s.settings.mode === 'buzzer') return base ? base + (r.bonus || 0) : 0;
     return base + (r.okA && r.okT ? r.bonus || 0 : 0);
   }
 

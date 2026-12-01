@@ -84,7 +84,7 @@ function createPlayerPanel({ el, me, send }) {
       <label>Artist<input name="artist" type="text" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="80"></label>
       <label>Låttitel<input name="title" type="text" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="80"></label>
       <button class="btn primary big" type="submit">Svara</button>
-      <p class="hint">Stavningen behöver inte vara perfekt. 100 p för artist, 100 p för titel.</p>
+      <p class="hint">Stavningen behöver inte vara perfekt. 100 p för artist, 100 p för titel. Bonus till de snabbaste: +50, +25, +10.</p>
     </form>`;
 
   function view() {
@@ -417,8 +417,8 @@ async function showSetup() {
       return;
     }
     if (!logged) {
-      body.innerHTML = `
-        <p class="hint">Engångsjobb, cirka fem minuter. Kräver Spotify Premium.</p>
+      const own = localStorage.getItem('mq.clientId') || '';
+      const guide = `
         <ol class="steps">
           <li>Gå till <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, logga in och välj <b>Create app</b>.</li>
           <li>Namn och beskrivning: valfritt. Under <b>Redirect URIs</b> klistrar du in adressen här nedanför. Kryssa i <b>Web API</b>.</li>
@@ -426,13 +426,20 @@ async function showSetup() {
         </ol>
         <label>Redirect URI att klistra in hos Spotify
           <span class="copyrow"><input id="redir" type="text" readonly value="${esc(sp.redirectUri())}"><button class="btn" id="copyRedir" type="button">Kopiera</button></span></label>
-        <label>Client ID<input id="cid" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="32 tecken" value="${esc(sp.getClientId())}"></label>
+        <label>Client ID<input id="cid" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="32 tecken" value="${esc(own)}"></label>`;
+      body.innerHTML = sp.BUILTIN_CLIENT_ID ? `
+        <p class="hint">Kräver Spotify Premium. Första gången behöver den som äger quizets Spotify-app lägga till din Spotify-e-post under User Management.</p>
+        <button class="btn spotify big" id="login" type="button">Logga in med Spotify</button>
+        <details id="ownCid" ${own ? 'open' : ''}><summary>Använd en egen Spotify-app</summary>${guide}
+          <p class="hint">Lämna Client ID tomt för att använda den inbyggda.</p></details>` : `
+        <p class="hint">Engångsjobb, cirka fem minuter. Kräver Spotify Premium.</p>${guide}
         <button class="btn spotify big" id="login" type="button">Logga in med Spotify</button>`;
       $('#copyRedir').onclick = async () => { try { await navigator.clipboard.writeText(sp.redirectUri()); toast('Kopierad'); } catch { $('#redir').select(); } };
       $('#login').onclick = async () => {
-        const cid = $('#cid').value.trim();
-        if (!/^[0-9a-f]{32}$/i.test(cid)) return toast('Client ID ska vara 32 tecken (siffror och a–f)');
-        sp.setClientId(cid);
+        const typed = $('#cid').value.trim();
+        if (typed && !/^[0-9a-f]{32}$/i.test(typed)) return toast('Client ID ska vara 32 tecken (siffror och a–f)');
+        if (!typed && !sp.BUILTIN_CLIENT_ID) return toast('Klistra in ditt Client ID');
+        sp.setClientId(typed);
         store.set('mq.afterLogin', 1);
         try { await sp.login(); } catch (e) { toast(e.message); }
       };
