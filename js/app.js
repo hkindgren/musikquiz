@@ -1,7 +1,9 @@
-import { Engine, DEFAULT_SETTINGS } from './engine.js';
-import { parseList, shuffle, trackKey } from './lists.js';
-import * as sp from './spotify.js';
-import { hostTransport, playerTransport, cleanCode, brokerOverride } from './net.js';
+import { Engine, DEFAULT_SETTINGS } from './engine.js?v=3';
+import { parseList, shuffle, trackKey } from './lists.js?v=3';
+import * as sp from './spotify.js?v=3';
+import { hostTransport, playerTransport, cleanCode, brokerOverride } from './net.js?v=3';
+
+export const VERSION = '3';
 
 // ---------------------------------------------------------------- små hjälpare
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -221,6 +223,7 @@ function showHome() {
         ${canResume ? `<button class="btn primary big" id="resume" type="button">Fortsätt spelet ${esc(JSON.parse(saved.snap).s.room)}</button>` : ''}
         <button class="btn ${canResume ? '' : 'primary'} big" id="host" type="button">${canResume ? 'Nytt spel' : 'Jag är värd'}</button>
       </div>
+      <p class="hint center" id="ver">Version ${VERSION}</p>
     </main>`;
   $('#joinForm').onsubmit = (e) => {
     e.preventDefault();
@@ -766,7 +769,22 @@ async function startGame() {
 }
 
 // ---------------------------------------------------------------- uppstart
+// Finns en nyare version uppladdad? Ladda om en gång så att telefonen hämtar den.
+async function checkVersion() {
+  if (params.has('code') || params.has('error')) return false; // mitt i Spotify-inloggningen
+  try {
+    const res = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    const { v } = await res.json();
+    if (!v || v === VERSION) { sessionStorage.removeItem('mq.reloadFor'); return false; }
+    if (sessionStorage.getItem('mq.reloadFor') === v) return false; // redan försökt – undvik loop
+    sessionStorage.setItem('mq.reloadFor', v);
+    location.reload();
+    return true;
+  } catch { return false; }
+}
+
 async function boot() {
+  if (await checkVersion()) return;
   let redirect = 'none';
   try { redirect = await sp.handleRedirect(); }
   catch (e) { toast(e.message, 7000); redirect = 'fail'; }

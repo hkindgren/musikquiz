@@ -1,6 +1,6 @@
 // Spelmotorn som körs på värdens telefon. Ingen DOM här – bara regler och tillstånd.
-import { judge } from './fuzzy.js';
-import { shuffle } from './lists.js';
+import { judge } from './fuzzy.js?v=3';
+import { shuffle } from './lists.js?v=3';
 
 export const DEFAULT_SETTINGS = { mode: 'buzzer', answer: 'text', clip: 0, rounds: 10, start: 'begin' };
 
