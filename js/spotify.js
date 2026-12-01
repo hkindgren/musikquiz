@@ -1,7 +1,7 @@
 // Spotify-koppling: inloggning (PKCE, ingen hemlig nyckel), sök och fjärrstyrning av
 // Spotify-appen via Spotify Connect. Kräver Premium och ett eget Client ID.
-import { matchArtist, matchTitle } from './fuzzy.js?v=3';
-import { cleanTitle, spotifyId, trackKey } from './lists.js?v=3';
+import { matchArtist, matchTitle } from './fuzzy.js?v=4';
+import { cleanTitle, spotifyId, trackKey } from './lists.js?v=4';
 
 const AUTH = 'https://accounts.spotify.com/authorize';
 const TOKEN = 'https://accounts.spotify.com/api/token';

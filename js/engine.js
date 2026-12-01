@@ -1,6 +1,6 @@
 // Spelmotorn som körs på värdens telefon. Ingen DOM här – bara regler och tillstånd.
-import { judge } from './fuzzy.js?v=3';
-import { shuffle } from './lists.js?v=3';
+import { judge } from './fuzzy.js?v=4';
+import { shuffle } from './lists.js?v=4';
 
 export const DEFAULT_SETTINGS = { mode: 'buzzer', answer: 'text', clip: 0, rounds: 10, start: 'begin' };
 
@@ -14,8 +14,8 @@ export const DEFAULT_CFG = {
   staleMs: 25000,        // spelare utan livstecken så här länge räknas som frånkopplad
   midStartMs: 45000,
   point: 100,
-  bonus: 50,              // maxbonus vid flerval (snabbhet)
-  orderBonus: [50, 25, 10], // extra till 1:a, 2:a och 3:e som buzzar/svarar rätt
+  orderBonus: [50, 25, 10], // buzzer: extra till 1:a, 2:a och 3:e som buzzar och får poäng
+  allBonus: [100, 50, 25],  // alla svarar: extra till de tre snabbaste som får poäng
 };
 
 export class Engine {
@@ -218,18 +218,16 @@ export class Engine {
     if (s.settings.mode === 'buzzer') {
       // Buzzordning: den som buzzade först får störst bonus om svaret ger poäng
       Object.entries(s.r.attempts).forEach(([id, a], i) => { res[id] = { artist: a.artist, title: a.title, okA: a.okA, okT: a.okT, bonus: c.orderBonus[i] || 0, order: i + 1 }; });
-    } else if (s.settings.answer === 'choice') {
-      for (const [id, a] of Object.entries(s.r.answers)) {
-        const ok = a.choice === s.r.correct;
-        const speed = Math.max(0, 1 - a.ms / (s.r.window || 1));
-        res[id] = { choice: a.choice, title: s.r.options[a.choice] || '', okA: false, okT: ok, bonus: ok ? Math.round((c.bonus * speed) / 5) * 5 : 0 };
-      }
     } else {
-      for (const [id, a] of Object.entries(s.r.answers)) res[id] = { artist: a.artist, title: a.title, ...judge(a, this.track), bonus: 0, ms: a.ms };
-      // Snabbast helt rätt får störst bonus, sedan 2:a och 3:e
+      if (s.settings.answer === 'choice') {
+        for (const [id, a] of Object.entries(s.r.answers)) res[id] = { choice: a.choice, title: s.r.options[a.choice] || '', okA: false, okT: a.choice === s.r.correct, bonus: 0, ms: a.ms };
+      } else {
+        for (const [id, a] of Object.entries(s.r.answers)) res[id] = { artist: a.artist, title: a.title, ...judge(a, this.track), bonus: 0, ms: a.ms };
+      }
+      // De tre snabbaste som får poäng belönas extra, tydligt mer för den som är först
       if (Object.keys(s.players).length > 1) {
-        Object.values(res).filter((r) => r.okA && r.okT).sort((x, y) => x.ms - y.ms)
-          .forEach((r, i) => { r.bonus = c.orderBonus[i] || 0; r.order = i + 1; });
+        Object.values(res).filter((r) => r.okA || r.okT).sort((x, y) => x.ms - y.ms)
+          .forEach((r, i) => { r.bonus = c.allBonus[i] || 0; r.order = i + 1; });
       }
     }
     for (const [id, r] of Object.entries(res)) {
@@ -246,10 +244,10 @@ export class Engine {
 
   _points(r) {
     const c = this.cfg;
-    if (this.s.settings.mode === 'all' && this.s.settings.answer === 'choice') return r.okT ? c.point + (r.bonus || 0) : 0;
-    const base = (r.okA ? c.point : 0) + (r.okT ? c.point : 0);
-    if (this.s.settings.mode === 'buzzer') return base ? base + (r.bonus || 0) : 0;
-    return base + (r.okA && r.okT ? r.bonus || 0 : 0);
+    const base = (this.s.settings.mode === 'all' && this.s.settings.answer === 'choice')
+      ? (r.okT ? c.point : 0)
+      : (r.okA ? c.point : 0) + (r.okT ? c.point : 0);
+    return base ? base + (r.bonus || 0) : 0;
   }
 
   // Värden kan rätta manuellt på svarsskärmen

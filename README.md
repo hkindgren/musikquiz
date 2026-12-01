@@ -9,8 +9,8 @@ eller en kod på fyra bokstäver. Ingen egen server, ingen installation, inga ko
 - **Buzzer**: först att trycka stoppar musiken och får 20 s på sig att skriva artist och titel.
   Fel svar = utlåst resten av låten, musiken fortsätter för de andra.
 - **Alla svarar**: alla skriver samtidigt (snabbast helt rätt får bonus), eller flerval med fyra alternativ.
-- **Poäng**: 100 p för artist, 100 p för titel. Bonus efter ordning: +50 till den som buzzar (eller svarar helt rätt)
-  först, +25 till tvåan, +10 till trean. Ändras i `orderBonus` överst i `js/engine.js`.
+- **Poäng**: 100 p för artist, 100 p för titel (flerval: 100 p för rätt). Bonus till de snabbaste som får poäng:
+  alla svarar +100/+50/+25, buzzer +50/+25/+10. Ändras i `allBonus` och `orderBonus` överst i `js/engine.js`.
 - **Klipplängd**: 3 s, 10 s, 30 s eller hela låten. Start från början eller mitt i låten.
 - **Stavningsrättning**: "Madona", "Beatles", "aha", "Guns and Roses", "kram" för "Kräm" godkänns.
   Värden kan alltid rätta om för hand på svarsskärmen.

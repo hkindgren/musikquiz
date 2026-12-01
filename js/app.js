@@ -1,9 +1,9 @@
-import { Engine, DEFAULT_SETTINGS } from './engine.js?v=3';
-import { parseList, shuffle, trackKey } from './lists.js?v=3';
-import * as sp from './spotify.js?v=3';
-import { hostTransport, playerTransport, cleanCode, brokerOverride } from './net.js?v=3';
+import { Engine, DEFAULT_SETTINGS } from './engine.js?v=4';
+import { parseList, shuffle, trackKey } from './lists.js?v=4';
+import * as sp from './spotify.js?v=4';
+import { hostTransport, playerTransport, cleanCode, brokerOverride } from './net.js?v=4';
 
-export const VERSION = '3';
+export const VERSION = '4';
 
 // ---------------------------------------------------------------- små hjälpare
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -86,7 +86,7 @@ function createPlayerPanel({ el, me, send }) {
       <label>Artist<input name="artist" type="text" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="80"></label>
       <label>Låttitel<input name="title" type="text" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="80"></label>
       <button class="btn primary big" type="submit">Svara</button>
-      <p class="hint">Stavningen behöver inte vara perfekt. 100 p för artist, 100 p för titel. Bonus till de snabbaste: +50, +25, +10.</p>
+      <p class="hint">Stavningen behöver inte vara perfekt. 100 p för artist, 100 p för titel, plus bonus till de snabbaste.</p>
     </form>`;
 
   function view() {
@@ -386,8 +386,8 @@ async function showSetup() {
     $('#answerField').hidden = P.settings.mode !== 'all';
     $('#hostNameField').hidden = !P.hostPlays;
     $('#modeHint').textContent = P.settings.mode === 'buzzer'
-      ? 'Den som trycker först stoppar musiken och får skriva svaret. Fel svar = utlåst resten av låten.'
-      : 'Alla svarar samtidigt på sin telefon. Snabbast rätt får bonuspoäng.';
+      ? 'Den som trycker först stoppar musiken och får skriva svaret (+50 i bonus om det är rätt). Fel svar = utlåst resten av låten.'
+      : 'Alla svarar samtidigt på sin telefon. Snabbast rätt får +100, tvåan +50 och trean +25.';
     const needLogin = P.musicKind === 'spotify' && !sp.isLoggedIn();
     $('#go').disabled = needLogin;
     $('#goHint').textContent = needLogin ? 'Logga in på Spotify först, eller välj demoläget.' : '';
